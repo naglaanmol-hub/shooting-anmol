@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pro Shooter Game</title>
+<style>
+body { margin: 0; overflow: hidden; background: #111; }
+canvas { display: block; cursor: crosshair; }
+#score { position: absolute; top: 20px; left: 20px; color: #0f0; font-size: 24px; font-family: Arial; }
+</style>
+</head>
+<body>
+<div id="score">Score: 0</div>
+<canvas id="game"></canvas>
+<script>
+var canvas = document.getElementById("game");
+var ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+var player = { x: canvas.width/2, y: canvas.height/2, angle: 0 };
+var bullets = [];
+var enemies = [];
+var mouse = { x: canvas.width/2, y: canvas.height/2 };
+var score = 0;
+
+// Enemy banane ka function
+function spawnEnemy() {
+enemies.push({
+x: Math.random() * canvas.width,
+y: Math.random() * canvas.height,
+size: 20,
+color: "hsl(" + Math.random()*360 + ",100%,50%)"
+});
+}
+setInterval(spawnEnemy, 2000);
+
+// Mouse move = gun ghumegi
+canvas.addEventListener("mousemove", function(e) {
+mouse.x = e.clientX;
+mouse.y = e.clientY;
+player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+});
+
+// Click = goli chalegi
+canvas.addEventListener("click", function() {
+bullets.push({
+x: player.x,
+y: player.y,
+angle: player.angle,
+speed: 10
+});
+});
+
+function gameLoop() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+// Player draw - gun wala
+ctx.save();
+ctx.translate(player.x, player.y);
+ctx.rotate(player.angle);
+ctx.fillStyle = "#00ff00";
+ctx.fillRect(-15, -15, 30, 30); // body
+ctx.fillStyle = "#ff0";
+ctx.fillRect(15, -5, 25, 10); // gun
+ctx.restore();
+
+// Bullets update
+for(var i = bullets.length-1; i >= 0; i--) {
+bullets[i].x += Math.cos(bullets[i].angle) * bullets[i].speed;
+bullets[i].y += Math.sin(bullets[i].angle) * bullets[i].speed;
+ctx.fillStyle = "yellow";
+ctx.beginPath();
+ctx.arc(bullets[i].x, bullets[i].y, 4, 0, Math.PI*2);
+ctx.fill();
+}
+
+// Enemies update + collision
+for(var i = enemies.length-1; i >= 0; i--) {
+ctx.fillStyle = enemies[i].color;
+ctx.beginPath();
+ctx.arc(enemies[i].x, enemies[i].y, enemies[i].size, 0, Math.PI*2);
+ctx.fill();
+
+// Goli lagi?
+for(var j = bullets.length-1; j >= 0; j--) {
+var
